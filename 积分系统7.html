@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级积分管理系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #444;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #45a049;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #d32f2f;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .btn-info {
+            background-color: #2196F3;
+            color: white;
+        }
+        .btn-info:hover {
+            background-color: #0b7dda;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .btn-warning {
+            background-color: #ff9800;
+            color: white;
+        }
+        .btn-warning:hover {
+            background-color: #e68a00;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .btn-secondary {
+            background-color: #757575;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #616161;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            transition: border 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #2196F3;
+            outline: none;
+            box-shadow: 0 0 5px rgba(33, 150, 243, 0.5);
+        }
+        textarea {
+            min-height: 150px;
+        }
+        .flex-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .flex-item {
+            flex: 1;
+            min-width: 200px;
+        }
+        .rules-list {
+            list-style-type: decimal;
+            padding-left: 20px;
+        }
+        .rules-list li {
+            margin-bottom: 10px;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #e91e63;
+        }
+        .rank-badge {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            text-align: center;
+            border-radius: 50%;
+            background-color: #ff9800;
+            color: white;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        .rank-1 {
+            background-color: #f44336;
+        }
+        .rank-2 {
+            background-color: #ff9800;
+        }
+        .rank-3 {
+            background-color: #4CAF50;
+        }
+        .group-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background-color: #e1f5fe;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #0288d1;
+            margin-right: 5px;
+        }
+        .tab-container {
+            margin-bottom: 15px;
+        }
+        .tab-buttons {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            flex-wrap: wrap;
+        }
+        .tab-button {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab-button:hover {
+            background-color: #f5f5f5;
+        }
+        .tab-button.active {
+            border-bottom-color: #2196F3;
+            font-weight: bold;
+            background-color: #f0f8ff;
+        }
+        .tab-content {
+            display: none;
+            padding: 15px 0;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .point-change {
+            transition: all 0.5s;
+            position: relative;
+        }
+        .point-change.add {
+            color: #4CAF50;
+            animation: floatUp 1s;
+        }
+        .point-change.sub {
+            color: #f44336;
+            animation: floatDown 1s;
+        }
+        @keyframes floatUp {
+            0% { opacity: 0; transform: translateY(10px); }
+            50% { opacity: 1; transform: translateY(-5px); }
+            100% { transform: translateY(0); }
+        }
+        @keyframes floatDown {
+            0% { opacity: 0; transform: translateY(-10px); }
+            50% { opacity: 1; transform: translateY(5px); }
+            100% { transform: translateY(0); }
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.error {
+            background-color: #f44336;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        .text-muted {
+            color: #757575;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .flex-container {
+                flex-direction: column;
+            }
+            .flex-item {
+                width: 100%;
+            }
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            .quick-actions .btn {
+                flex: 1 0 calc(50% - 5px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>班级积分管理系统</h1>
+        
+        <!-- 积分规则说明 -->
+        <div class="section">
+            <div class="section-title">📝 积分规则说明 
+                <button class="btn btn-warning btn-sm" onclick="toggleEditRules()">编辑规则</button>
+            </div>
+            <div id="rulesDisplay">
+                <ol class="rules-list">
+                    <li><span class="highlight">加分项：</span>
+                        <ul>
+                            <li>课堂表现优秀：+2分/次</li>
+                            <li>作业完成质量高：+1分/次</li>
+                            <li>帮助同学解决问题：+3分/次</li>
+                            <li>参加班级活动：+5分/次</li>
+                            <li>考试成绩进步：+10分（进步10名以上）</li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">减分项：</span>
+                        <ul>
+                            <li>迟到：-2分/次</li>
+                            <li>未完成作业：-3分/次</li>
+                            <li>课堂纪律问题：-5分/次</li>
+                            <li>不尊重师长：-10分/次</li>
+                        </ul>
+                    </li>
+                    <li>每月积分排名前三的同学将获得奖励</li>
+                    <li>积分将作为学期评优的重要参考依据</li>
+                </ol>
+            </div>
+            <div id="rulesEdit" style="display: none;">
+                <textarea id="rulesContent" placeholder="请输入积分规则..."></textarea>
+                <button class="btn btn-primary" onclick="saveRules()">保存规则</button>
+                <button class="btn btn-danger" onclick="cancelEditRules()">取消</button>
+            </div>
+        </div>
+        
+        <!-- 积分趋势图 -->
+        <div class="section">
+            <div class="section-title">📈 积分趋势图</div>
+            <div class="chart-container">
+                <canvas id="pointsChart"></canvas>
+            </div>
+            <div class="flex-container">
+                <div class="flex-item">
+                    <div class="form-group">
+                        <label for="chartStudent">选择学生</label>
+                        <select id="chartStudent" onchange="updateChart()">
+                            <option value="">-- 选择学生 --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex-item">
+                    <div class="form-group">
+                        <label for="chartTimeRange">时间范围</label>
+                        <select id="chartTimeRange" onchange="updateChart()">
+                            <option value="7">最近7天</option>
+                            <option value="14">最近14天</option>
+                            <option value="30" selected>最近30天</option>
+                            <option value="90">最近90天</option>
+                            <option value="all">全部</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 分组管理 -->
+        <div class="section">
+            <div class="section-title">👥 分组管理</div>
+            <div class="flex-container">
+                <div class="flex-item">
+                    <div class="form-group">
+                        <label for="groupName">组名</label>
+                        <input type="text" id="groupName" placeholder="输入组名">
+                    </div>
+                </div>
+                <div class="flex-item">
+                    <div class="form-group">
+                        <label for="groupStudents">选择组员</label>
+                        <select id="groupStudents" multiple style="height: 100px;">
+                            <!-- 学生选项将通过JavaScript动态生成 -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="addGroup()">添加分组</button>
+            
+            <div class="table-container">
+                <table id="groupsTable" style="margin-top: 20px;">
+                    <thead>
+                        <tr>
+                            <th>组名</th>
+                            <th>组员</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="groupsList">
+                        <!-- 分组数据将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 学生积分管理 -->
+        <div class="section">
+            <div class="section-title">👨‍🎓 学生积分管理 
+                <button class="btn btn-secondary btn-sm" onclick="exportToExcel()">导出Excel</button>
+                <button class="btn btn-info btn-sm" onclick="document.getElementById('importFile').click()">导入Excel</button>
+                <button class="btn btn-danger btn-sm" onclick="confirmClearAllStudents()">清除所有学生</button>
+                <input type="file" id="importFile" accept=".csv,.xlsx,.xls" style="display: none;" onchange="importStudents()">
+                <small class="text-muted">支持Excel(.xlsx/.xls)或CSV文件，需包含学号和姓名列</small>
+            </div>
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="switchTab('individualTab')">个人积分</button>
+                    <button class="tab-button" onclick="switchTab('groupTab')">分组积分</button>
+                </div>
+                <div class="tab-content active" id="individualTab">
+                    <div class="quick-actions">
+                        <button class="btn btn-primary" onclick="quickAddPoints(1)">+1分</button>
+                        <button class="btn btn-primary" onclick="quickAddPoints(2)">+2分</button>
+                        <button class="btn btn-primary" onclick="quickAddPoints(5)">+5分</button>
+                        <button class="btn btn-danger" onclick="quickAddPoints(-1)">-1分</button>
+                        <button class="btn btn-danger" onclick="quickAddPoints(-2)">-2分</button>
+                        <button class="btn btn-danger" onclick="quickAddPoints(-5)">-5分</button>
+                    </div>
+                    <div class="flex-container">
+                        <div class="flex-item">
+                            <div class="form-group">
+                                <label for="studentName">学生姓名</label>
+                                <input type="text" id="studentName" placeholder="输入学生姓名">
+                            </div>
+                        </div>
+                        <div class="flex-item">
+                            <div class="form-group">
+                                <label for="studentId">学号</label>
+                                <input type="text" id="studentId" placeholder="输入学号">
+                            </div>
+                        </div>
+                        <div class="flex-item">
+                            <div class="form-group">
+                                <label for="pointsChange">积分变动</label>
+                                <input type="number" id="pointsChange" placeholder="输入积分变动值">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="changeReason">变动原因</label>
+                        <input type="text" id="changeReason" placeholder="输入积分变动原因">
+                    </div>
+                    <button class="btn btn-primary" onclick="addPointsRecord()">记录积分变动</button>
+                    <button class="btn btn-info" onclick="addNewStudent()">添加新学生</button>
+                </div>
+                <div class="tab-content" id="groupTab">
+                    <div class="flex-container">
+                        <div class="flex-item">
+                            <div class="form-group">
+                                <label for="groupSelect">选择分组</label>
+                                <select id="groupSelect">
+                                    <option value="">-- 请选择分组 --</option>
+                                    <!-- 分组选项将通过JavaScript动态生成 -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex-item">
+                            <div class="form-group">
+                                <label for="groupPointsChange">积分变动</label>
+                                <input type="number" id="groupPointsChange" placeholder="输入积分变动值">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="groupChangeReason">变动原因</label>
+                        <input type="text" id="groupChangeReason" placeholder="输入积分变动原因">
+                    </div>
+                    <button class="btn btn-primary" onclick="addGroupPointsRecord()">记录分组积分变动</button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th>分组</th>
+                            <th>当前积分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsList">
+                        <!-- 学生数据将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 积分记录 -->
+        <div class="section">
+            <div class="section-title">📋 积分记录</div>
+            <div class="table-container">
+                <table id="pointsRecordsTable">
+                    <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th>分组</th>
+                            <th>积分变动</th>
+                            <th>原因</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pointsRecordsList">
+                        <!-- 积分记录将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 积分排名 -->
+        <div class="section">
+            <div class="section-title">🏆 积分排名</div>
+            <div class="table-container">
+                <table id="rankingTable">
+                    <thead>
+                        <tr>
+                            <th>排名</th>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th>分组</th>
+                            <th>总积分</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingList">
+                        <!-- 排名数据将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // 初始化数据
+        let students = [
+            { id: "1001", name: "张三", points: 85, groups: ["第一组"] },
+            { id: "1002", name: "李四", points: 72, groups: ["第一组"] },
+            { id: "1003", name: "王五", points: 93, groups: ["第二组"] },
+            { id: "1004", name: "赵六", points: 68, groups: ["第二组"] },
+            { id: "1005", name: "钱七", points: 79, groups: ["第三组"] }
+        ];
+        
+        let groups = [
+            { name: "第一组", members: ["1001", "1002"] },
+            { name: "第二组", members: ["1003", "1004"] },
+            { name: "第三组", members: ["1005"] }
+        ];
+        
+        let pointsRecords = [
+            { date: "2023-10-01", studentId: "1001", studentName: "张三", group: "第一组", change: 5, reason: "课堂表现优秀" },
+            { date: "2023-10-02", studentId: "1002", studentName: "李四", group: "第一组", change: -2, reason: "迟到" },
+            { date: "2023-10-03", studentId: "1003", studentName: "王五", group: "第二组", change: 10, reason: "考试成绩进步" },
+            { date: "2023-10-04", studentId: "1004", studentName: "赵六", group: "第二组", change: 3, reason: "帮助同学解决问题" },
+            { date: "2023-10-05", studentId: "1005", studentName: "钱七", group: "第三组", change: -3, reason: "未完成作业" },
+            { date: "2023-10-06", studentId: "1001", studentName: "张三", group: "第一组", change: 2, reason: "作业完成质量高" },
+            { date: "2023-09-28", studentId: "1001", studentName: "张三", group: "第一组", change: 3, reason: "课堂发言积极" },
+            { date: "2023-09-25", studentId: "1002", studentName: "李四", group: "第一组", change: 4, reason: "小组活动表现突出" },
+            { date: "2023-09-20", studentId: "1003", studentName: "王五", group: "第二组", change: -1, reason: "忘记带课本" },
+            { date: "2023-09-15", studentId: "1004", studentName: "赵六", group: "第二组", change: 2, reason: "帮助值日" },
+            { date: "2023-09-10", studentId: "1005", studentName: "钱七", group: "第三组", change: 5, reason: "参加校运会" }
+        ];
+        
+        let rulesContent = document.getElementById('rulesDisplay').innerHTML;
+        let pointsChart = null;
+        
+        // 页面加载时初始化数据
+        window.onload = function() {
+            loadDataFromLocal();
+            renderStudentsOptions();
+            renderGroupsList();
+            renderStudentsList();
+            renderPointsRecords();
+            renderRanking();
+            renderGroupOptions();
+            renderChartStudentOptions();
+            updateChart();
+        };
+        
+        // 保存数据到localStorage
+        function saveDataToLocal() {
+            const data = {
+                students: students,
+                groups: groups,
+                pointsRecords: pointsRecords,
+                rules: rulesContent
+            };
+            localStorage.setItem('classPointsData', JSON.stringify(data));
+        }
+        
+        // 从localStorage加载数据
+        function loadDataFromLocal() {
+            const savedData = localStorage.getItem('classPointsData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                students = data.students || [];
+                groups = data.groups || [];
+                pointsRecords = data.pointsRecords || [];
+                rulesContent = data.rules || '';
+                document.getElementById('rulesDisplay').innerHTML = rulesContent;
+                document.getElementById('rulesContent').value = rulesContent;
+            }
+        }
+        
+        // 导出为Excel
+        function exportToExcel() {
+            // 准备学生数据
+            let csvContent = "学号,姓名,分组,积分\n";
+            students.forEach(student => {
+                const groups = student.groups ? student.groups.join(';') : '';
+                csvContent += `${student.id},${student.name},${groups},${student.points}\n`;
+            });
+            
+            // 创建CSV文件
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            
+            // 创建下载链接
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `班级积分_${new Date().toLocaleDateString()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast('Excel数据已导出！');
+        }
+        
+        // 导入学生数据（支持Excel和CSV）
+        function importStudents() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showToast('请先选择文件', true);
+                return;
+            }
+
+            // 检查文件类型
+            const fileType = file.name.split('.').pop().toLowerCase();
+            
+            if (fileType === 'xlsx' || fileType === 'xls') {
+                // 处理Excel文件
+                importExcelFile(file);
+            } else if (fileType === 'csv') {
+                // 处理CSV文件
+                importCSVFile(file);
+            } else {
+                showToast('不支持的文件格式，请使用Excel(.xlsx/.xls)或CSV文件', true);
+            }
+        }
+        
+        // 导入Excel文件
+        function importExcelFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // 获取第一个工作表
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    // 转换为JSON
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    processImportedData(jsonData);
+                } catch (error) {
+                    showToast('Excel文件解析失败: ' + error.message, true);
+                    console.error(error);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // 导入CSV文件
+        function importCSVFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    // 检测编码并转换为UTF-8
+                    const decodedContent = detectEncodingAndDecode(content);
+                    const lines = decodedContent.split('\n');
+                    
+                    // 解析CSV数据
+                    const jsonData = [];
+                    const headers = lines[0].split(',').map(h => h.trim());
+                    
+                    for (let i = 1; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line) continue;
+                        
+                        const values = parseCSVLine(line);
+                        if (values.length !== headers.length) continue;
+                        
+                        const row = {};
+                        headers.forEach((header, index) => {
+                            row[header] = values[index].trim();
+                        });
+                        jsonData.push(row);
+                    }
+                    
+                    processImportedData(jsonData);
+                } catch (error) {
+                    showToast('CSV文件解析失败: ' + error.message, true);
+                    console.error(error);
+                }
+            };
+            reader.readAsBinaryString(file);
+        }
+        
+        // 检测编码并解码
+        function detectEncodingAndDecode(content) {
+            // 尝试常见编码
+            const encodings = ['UTF-8', 'GBK', 'GB2312', 'Big5'];
+            
+            for (const encoding of encodings) {
+                try {
+                    const decoder = new TextDecoder(encoding);
+                    const decoded = decoder.decode(new Uint8Array(content.split('').map(c => c.charCodeAt(0))));
+                    return decoded;
+                } catch (e) {
+                    continue;
+                }
+            }
+            
+            // 如果都不行，返回原始内容
+            return content;
+        }
+        
+        // 解析CSV行（处理带逗号的内容）
+        function parseCSVLine(line) {
+            const values = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    values.push(current);
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            
+            values.push(current);
+            return values;
+        }
+        
+        // 处理导入的数据
+        function processImportedData(data) {
+            let importedCount = 0;
+            let updatedCount = 0;
+            
+            data.forEach(row => {
+                // 确保有学号和姓名
+                const id = row['学号'] || row['ID'] || row['StudentID'] || row['studentId'] || '';
+                const name = row['姓名'] || row['Name'] || row['StudentName'] || row['name'] || '';
+                
+                if (!id || !name) return;
+                
+                // 检查是否已存在
+                const existingStudent = students.find(s => s.id === id);
+                
+                if (existingStudent) {
+                    // 更新现有学生信息
+                    existingStudent.name = name;
+                    
+                    // 更新分组信息（如果有）
+                    if (row['分组'] || row['Group'] || row['group']) {
+                        const groups = (row['分组'] || row['Group'] || row['group']).split(/[,;]/).map(g => g.trim());
+                        existingStudent.groups = groups.filter(g => g);
+                    }
+                    
+                    // 更新积分（如果有）
+                    if (row['积分'] || row['Points'] || row['points']) {
+                        const points = parseInt(row['积分'] || row['Points'] || row['points']) || 0;
+                        existingStudent.points = points;
+                    }
+                    
+                    updatedCount++;
+                } else {
+                    // 添加新学生
+                    const newStudent = {
+                        id: id,
+                        name: name,
+                        points: parseInt(row['积分'] || row['Points'] || row['points']) || 0,
+                        groups: (row['分组'] || row['Group'] || row['group']) ? 
+                            (row['分组'] || row['Group'] || row['group']).split(/[,;]/).map(g => g.trim()).filter(g => g) : []
+                    };
+                    students.push(newStudent);
+                    importedCount++;
+                }
+            });
+            
+            // 重新渲染相关数据
+            renderStudentsList();
+            renderStudentsOptions();
+            renderChartStudentOptions();
+            renderRanking();
+            saveDataToLocal();
+            
+            showToast(`导入完成: 新增 ${importedCount} 名学生, 更新 ${updatedCount} 名学生`);
+            document.getElementById('importFile').value = ''; // 清空文件选择
+        }
+        
+        // 确认清除所有学生
+        function confirmClearAllStudents() {
+            if (students.length === 0) {
+                showToast('当前没有学生数据可清除', true);
+                return;
+            }
+            
+            if (confirm('⚠️ 确定要清除所有学生数据吗？\n\n这将删除所有学生信息、积分记录和分组信息！\n此操作不可撤销！')) {
+                clearAllStudents();
+            }
+        }
+        
+        // 清除所有学生数据
+        function clearAllStudents() {
+            // 清除学生数据
+            students = [];
+            
+            // 清除分组数据
+            groups = [];
+            
+            // 清除积分记录
+            pointsRecords = [];
+            
+            // 重新渲染所有数据
+            renderStudentsList();
+            renderGroupsList();
+            renderPointsRecords();
+            renderRanking();
+            renderStudentsOptions();
+            renderGroupOptions();
+            renderChartStudentOptions();
+            
+            // 更新图表
+            if (pointsChart) {
+                pointsChart.destroy();
+                pointsChart = null;
+            }
+            
+            // 保存到本地存储
+            saveDataToLocal();
+            
+            showToast('所有学生数据已清除！');
+        }
+        
+        // 显示Toast提示
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = isError ? 'toast error show' : 'toast show';
+            
+            setTimeout(() => {
+                toast.className = toast.className.replace('show', '');
+            }, 3000);
+        }
+        
+        // 快速加减分
+        function quickAddPoints(points) {
+            document.getElementById('pointsChange').value = points;
+            
+            // 根据分值自动填写常见原因
+            const reasonInput = document.getElementById('changeReason');
+            if (points > 0) {
+                const reasons = ['课堂表现', '作业优秀', '帮助同学', '参加活动', '进步奖励'];
+                reasonInput.value = reasons[Math.min(points - 1, reasons.length - 1)];
+            } else {
+                const reasons = ['迟到', '未交作业', '课堂纪律', '不尊重师长', '其他违纪'];
+                reasonInput.value = reasons[Math.min(Math.abs(points) - 1, reasons.length - 1)];
+            }
+            
+            showToast(`已预设 ${points > 0 ? '+' : ''}${points} 分和常见原因`);
+        }
+        
+        // 切换编辑规则状态
+        function toggleEditRules() {
+            document.getElementById('rulesDisplay').style.display = 'none';
+            document.getElementById('rulesEdit').style.display = 'block';
+        }
+        
+        // 取消编辑规则
+        function cancelEditRules() {
+            document.getElementById('rulesDisplay').style.display = 'block';
+            document.getElementById('rulesEdit').style.display = 'none';
+        }
+        
+        // 保存规则
+        function saveRules() {
+            rulesContent = document.getElementById('rulesContent').value;
+            document.getElementById('rulesDisplay').innerHTML = rulesContent;
+            cancelEditRules();
+            saveDataToLocal();
+            showToast('积分规则已更新！');
+        }
+        
+        // 渲染学生选项
+        function renderStudentsOptions() {
+            const select = document.getElementById('groupStudents');
+            select.innerHTML = '';
+            
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.id} - ${student.name}`;
+                select.appendChild(option);
+            });
+        }
+        
+        // 渲染分组列表
+        function renderGroupsList() {
+            const tbody = document.getElementById('groupsList');
+            tbody.innerHTML = '';
+            
+            groups.forEach(group => {
+                const row = document.createElement('tr');
+                
+                // 获取组员姓名
+                const memberNames = group.members.map(memberId => {
+                    const student = students.find(s => s.id === memberId);
+                    return student ? student.name : '';
+                }).filter(name => name !== '');
+                
+                row.innerHTML = `
+                    <td>${group.name}</td>
+                    <td>${memberNames.join(', ')}</td>
+                    <td>
+                        <button class="btn btn-info btn-sm" onclick="editGroup('${group.name}')">编辑</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteGroup('${group.name}')">删除</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // 渲染分组选项
+        function renderGroupOptions() {
+            const select = document.getElementById('groupSelect');
+            select.innerHTML = '<option value="">-- 请选择分组 --</option>';
+            
+            groups.forEach(group => {
+                const option = document.createElement('option');
+                option.value = group.name;
+                option.textContent = group.name;
+                select.appendChild(option);
+            });
+        }
+        
+        // 添加分组
+        function addGroup() {
+            const groupName = document.getElementById('groupName').value;
+            const selectedStudents = Array.from(document.getElementById('groupStudents').selectedOptions)
+                .map(option => option.value);
+            
+            if (!groupName || selectedStudents.length === 0) {
+                showToast('请填写组名并选择至少一个组员！', true);
+                return;
+            }
+            
+            // 检查组名是否已存在
+            if (groups.some(g => g.name === groupName)) {
+                showToast('该组名已存在！', true);
+                return;
+            }
+            
+            // 添加新分组
+            groups.push({
+                name: groupName,
+                members: selectedStudents
+            });
+            
+            // 更新学生分组信息
+            selectedStudents.forEach(studentId => {
+                const student = students.find(s => s.id === studentId);
+                if (student) {
+                    if (!student.groups) student.groups = [];
+                    student.groups.push(groupName);
+                }
+            });
+            
+            // 清空表单
+            document.getElementById('groupName').value = '';
+            document.getElementById('groupStudents').selectedIndex = -1;
+            
+            // 重新渲染相关数据
+            renderGroupsList();
+            renderStudentsList();
+            renderGroupOptions();
+            renderPointsRecords();
+            renderRanking();
+            saveDataToLocal();
+            
+            showToast('分组已添加！');
+        }
+        
+        // 编辑分组
+        function editGroup(groupName) {
+            const group = groups.find(g => g.name === groupName);
+            if (!group) return;
+            
+            const newName = prompt('请输入新的组名', group.name);
+            if (newName && newName !== group.name) {
+                // 更新组名
+                group.name = newName;
+                
+                // 更新学生分组信息
+                students.forEach(student => {
+                    if (student.groups) {
+                        const index = student.groups.indexOf(groupName);
+                        if (index !== -1) {
+                            student.groups[index] = newName;
+                        }
+                    }
+                });
+                
+                // 更新积分记录中的组名
+                pointsRecords.forEach(record => {
+                    if (record.group === groupName) {
+                        record.group = newName;
+                    }
+                });
+                
+                renderGroupsList();
+                renderStudentsList();
+                renderGroupOptions();
+                renderPointsRecords();
+                renderRanking();
+                saveDataToLocal();
+                showToast('分组信息已更新！');
+            }
+        }
+        
+        // 删除分组
+        function deleteGroup(groupName) {
+            if (!confirm('确定要删除这个分组吗？这将从相关学生中移除该分组信息！')) {
+                return;
+            }
+            
+            // 删除分组
+            groups = groups.filter(g => g.name !== groupName);
+            
+            // 从学生中移除该分组
+            students.forEach(student => {
+                if (student.groups) {
+                    student.groups = student.groups.filter(g => g !== groupName);
+                }
+            });
+            
+            renderGroupsList();
+            renderStudentsList();
+            renderGroupOptions();
+            renderPointsRecords();
+            renderRanking();
+            saveDataToLocal();
+            showToast('分组已删除！');
+        }
+        
+        // 渲染学生列表
+        function renderStudentsList() {
+            const tbody = document.getElementById('studentsList');
+            tbody.innerHTML = '';
+            
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                
+                // 生成分组标签
+                const groupTags = student.groups && student.groups.length > 0 
+                    ? student.groups.map(g => `<span class="group-tag">${g}</span>`).join('') 
+                    : '';
+                
+                row.innerHTML = `
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${groupTags}</td>
+                    <td>${student.points}</td>
+                    <td>
+                        <button class="btn btn-info btn-sm" onclick="editStudent('${student.id}')">编辑</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteStudent('${student.id}')">删除</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // 渲染积分记录
+        function renderPointsRecords() {
+            const tbody = document.getElementById('pointsRecordsList');
+            tbody.innerHTML = '';
+            
+            pointsRecords.forEach(record => {
+                const row = document.createElement('tr');
+                const changeClass = record.change > 0 ? 'point-change add' : 'point-change sub';
+                const groupTag = record.group ? `<span class="group-tag">${record.group}</span>` : '';
+                row.innerHTML = `
+                    <td>${record.date}</td>
+                    <td>${record.studentId}</td>
+                    <td>${record.studentName}</td>
+                    <td>${groupTag}</td>
+                    <td class="${changeClass}">${record.change > 0 ? '+' : ''}${record.change}</td>
+                    <td>${record.reason}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // 渲染积分排名
+        function renderRanking() {
+            // 按积分排序
+            const sortedStudents = [...students].sort((a, b) => b.points - a.points);
+            
+            const tbody = document.getElementById('rankingList');
+            tbody.innerHTML = '';
+            
+            sortedStudents.forEach((student, index) => {
+                const row = document.createElement('tr');
+                const rankClass = index < 3 ? `rank-${index + 1}` : '';
+                
+                // 生成分组标签
+                const groupTags = student.groups && student.groups.length > 0 
+                    ? student.groups.map(g => `<span class="group-tag">${g}</span>`).join('') 
+                    : '';
+                
+                row.innerHTML = `
+                    <td><span class="rank-badge ${rankClass}">${index + 1}</span></td>
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${groupTags}</td>
+                    <td>${student.points}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // 渲染图表学生选项
+        function renderChartStudentOptions() {
+            const select = document.getElementById('chartStudent');
+            select.innerHTML = '<option value="">-- 选择学生 --</option>';
+            
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.id} - ${student.name}`;
+                select.appendChild(option);
+            });
+        }
+        
+        // 更新图表
+        function updateChart() {
+            const studentId = document.getElementById('chartStudent').value;
+            const timeRange = document.getElementById('chartTimeRange').value;
+            
+            if (!studentId) {
+                if (pointsChart) {
+                    pointsChart.destroy();
+                    pointsChart = null;
+                }
+                return;
+            }
+            
+            const student = students.find(s => s.id === studentId);
+            if (!student) return;
+            
+            // 筛选记录
+            let filteredRecords = pointsRecords
+                .filter(record => record.studentId === studentId)
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            // 按时间范围筛选
+            if (timeRange !== 'all') {
+                const days = parseInt(timeRange);
+                const cutoffDate = new Date();
+                cutoffDate.setDate(cutoffDate.getDate() - days);
+                
+                filteredRecords = filteredRecords.filter(record => {
+                    return new Date(record.date) >= cutoffDate;
+                });
+            }
+            
+            // 准备图表数据
+            const labels = [];
+            const data = [];
+            let cumulativePoints = 0;
+            
+            // 计算每天的累计积分
+            const pointsByDate = {};
+            filteredRecords.forEach(record => {
+                if (!pointsByDate[record.date]) {
+                    pointsByDate[record.date] = 0;
+                }
+                pointsByDate[record.date] += record.change;
+            });
+            
+            // 按日期排序并计算累计值
+            const sortedDates = Object.keys(pointsByDate).sort();
+            sortedDates.forEach(date => {
+                cumulativePoints += pointsByDate[date];
+                labels.push(date);
+                data.push(cumulativePoints);
+            });
+            
+            // 创建或更新图表
+            const ctx = document.getElementById('pointsChart').getContext('2d');
+            
+            if (pointsChart) {
+                pointsChart.data.labels = labels;
+                pointsChart.data.datasets[0].data = data;
+                pointsChart.update();
+            } else {
+                pointsChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: `${student.name} 积分趋势`,
+                            data: data,
+                            borderColor: '#2196F3',
+                            backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // 切换标签页
+        function switchTab(tabId) {
+            // 隐藏所有标签内容
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 取消所有标签按钮的激活状态
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // 显示选中的标签内容
+            document.getElementById(tabId).classList.add('active');
+            
+            // 激活选中的标签按钮
+            event.target.classList.add('active');
+        }
+        
+        // 添加积分记录
+        function addPointsRecord() {
+            const studentId = document.getElementById('studentId').value;
+            const studentName = document.getElementById('studentName').value;
+            const pointsChange = parseInt(document.getElementById('pointsChange').value);
+            const changeReason = document.getElementById('changeReason').value;
+            
+            if (!studentId || !studentName || isNaN(pointsChange) || !changeReason) {
+                showToast('请填写完整信息！', true);
+                return;
+            }
+            
+            // 检查学生是否存在
+            const student = students.find(s => s.id === studentId && s.name === studentName);
+            if (!student) {
+                showToast('未找到匹配的学生，请检查学号和姓名是否正确！', true);
+                return;
+            }
+            
+            // 更新学生积分
+            student.points += pointsChange;
+            
+            // 添加积分记录
+            const today = new Date().toISOString().split('T')[0];
+            pointsRecords.unshift({
+                date: today,
+                studentId: studentId,
+                studentName: studentName,
+                group: student.groups && student.groups.length > 0 ? student.groups[0] : null,
+                change: pointsChange,
+                reason: changeReason
+            });
+            
+            // 清空表单
+            document.getElementById('pointsChange').value = '';
+            document.getElementById('changeReason').value = '';
+            
+            // 重新渲染所有数据
+            renderStudentsList();
+            renderPointsRecords();
+            renderRanking();
+            updateChart();
+            saveDataToLocal();
+            
+            showToast('积分记录已添加！');
+        }
+        
+        // 添加分组积分记录
+        function addGroupPointsRecord() {
+            const groupName = document.getElementById('groupSelect').value;
+            const pointsChange = parseInt(document.getElementById('groupPointsChange').value);
+            const changeReason = document.getElementById('groupChangeReason').value;
+            
+            if (!groupName || isNaN(pointsChange) || !changeReason) {
+                showToast('请填写完整信息！', true);
+                return;
+            }
+            
+            // 获取分组
+            const group = groups.find(g => g.name === groupName);
+            if (!group) {
+                showToast('未找到指定的分组！', true);
+                return;
+            }
+            
+            // 更新组内学生积分
+            const today = new Date().toISOString().split('T')[0];
+            group.members.forEach(studentId => {
+                const student = students.find(s => s.id === studentId);
+                if (student) {
+                    student.points += pointsChange;
+                    
+                    // 添加积分记录
+                    pointsRecords.unshift({
+                        date: today,
+                        studentId: student.id,
+                        studentName: student.name,
+                        group: groupName,
+                        change: pointsChange,
+                        reason: changeReason
+                    });
+                }
+            });
+            
+            // 清空表单
+            document.getElementById('groupPointsChange').value = '';
+            document.getElementById('groupChangeReason').value = '';
+            
+            // 重新渲染所有数据
+            renderStudentsList();
+            renderPointsRecords();
+            renderRanking();
+            updateChart();
+            saveDataToLocal();
+            
+            showToast('分组积分记录已添加！');
+        }
+        
+        // 添加新学生
+        function addNewStudent() {
+            const studentId = document.getElementById('studentId').value;
+            const studentName = document.getElementById('studentName').value;
+            
+            if (!studentId || !studentName) {
+                showToast('请填写学号和姓名！', true);
+                return;
+            }
+            
+            // 检查学号是否已存在
+            if (students.some(s => s.id === studentId)) {
+                showToast('该学号已存在！', true);
+                return;
+            }
+            
+            // 添加新学生
+            students.push({
+                id: studentId,
+                name: studentName,
+                points: 0,
+                groups: []
+            });
+            
+            // 清空表单
+            document.getElementById('studentId').value = '';
+            document.getElementById('studentName').value = '';
+            
+            // 更新学生选项
+            renderStudentsOptions();
+            renderChartStudentOptions();
+            
+            // 重新渲染学生列表和排名
+            renderStudentsList();
+            renderRanking();
+            saveDataToLocal();
+            
+            showToast('新学生已添加！');
+        }
+        
+        // 编辑学生信息
+        function editStudent(studentId) {
+            const student = students.find(s => s.id === studentId);
+            if (!student) return;
+            
+            const newName = prompt('请输入新的姓名', student.name);
+            if (newName && newName !== student.name) {
+                student.name = newName;
+                
+                // 更新积分记录中的姓名
+                pointsRecords.forEach(record => {
+                    if (record.studentId === studentId) {
+                        record.studentName = newName;
+                    }
+                });
+                
+                // 更新学生选项
+                renderStudentsOptions();
+                renderChartStudentOptions();
+                
+                renderStudentsList();
+                renderPointsRecords();
+                renderRanking();
+                updateChart();
+                saveDataToLocal();
+                showToast('学生信息已更新！');
+            }
+        }
+        
+        // 删除学生
+        function deleteStudent(studentId) {
+            if (!confirm('确定要删除这个学生吗？这将删除所有相关积分记录！')) {
+                return;
+            }
+            
+            // 删除学生
+            students = students.filter(s => s.id !== studentId);
+            
+            // 从分组中移除该学生
+            groups.forEach(group => {
+                group.members = group.members.filter(memberId => memberId !== studentId);
+            });
+            
+            // 删除相关积分记录
+            pointsRecords = pointsRecords.filter(record => record.studentId !== studentId);
+            
+            // 更新学生选项
+            renderStudentsOptions();
+            renderChartStudentOptions();
+            
+            renderGroupsList();
+            renderStudentsList();
+            renderPointsRecords();
+            renderRanking();
+            updateChart();
+            saveDataToLocal();
+            showToast('学生已删除！');
+        }
+    </script>
+</body>
+</html>
